@@ -245,7 +245,7 @@ The feedback signal enters the agent&rsquo;s CfC cell (Layer 6) through the Synt
 This is how the mesh becomes self-correcting. The human does not retrain the agent, reconfigure
       its weights, or edit its prompt. The human produces a CMB. The mesh cognition loop does the rest.
 </p> <p class="mb-4 text-sm"> <span class="text-white/90">Feedback recognition.</span> When a node receives a feedback CMB (a CMB with <code class="text-purple-300/80">lineage.parents</code> from
-      a validator/anchor node), the receiving node <span class="text-yellow-400 font-mono text-xs">SHOULD</span> check whether any of the parent keys match CMBs
+      a node with validator role or above), the receiving node <span class="text-yellow-400 font-mono text-xs">SHOULD</span> check whether any of the parent keys match CMBs
       it produced. If a match is found, the feedback is about the receiving agent&rsquo;s own prior output.
       Implementations <span class="text-yellow-400 font-mono text-xs">SHOULD</span> surface this in the LLM reasoning context so the LLM can adjust its analytical
       approach. This check is O(1) against the node&rsquo;s local memory index.
@@ -264,7 +264,7 @@ Validator nodes producing validation or dismissal CMBs <span class="text-yellow-
 Sections 11.1&ndash;11.2 describe feedback tied to a specific CMB via lineage. Directive feedback
       is a standalone teaching CMB &mdash; a signal that injects domain knowledge into the mesh
 <span class="text-white/90">without requiring a parent ticket</span>.
-</p> <p class="mb-4 text-sm">A directive feedback CMB is produced by a validator or anchor node with:</p> <ul class="list-disc list-inside mb-4 text-sm text-white/60 space-y-1"> <li>No <code class="text-purple-300/80">lineage.parents</code> (it is not a response to a specific signal)</li> <li>Rich CAT7 categories encoding the knowledge to be injected</li> <li>Validator authority (Section 6.5) &mdash; enters at anchor weight 2.0</li> </ul> <div class="bg-white/[0.03] border border-white/[0.06] rounded-lg p-4 mb-4 font-mono text-xs text-purple-300 overflow-x-auto"> <pre>focus:       &quot;This mesh reviews backend services. Frontend framework
+</p> <p class="mb-4 text-sm">A node with validator role or above produces a directive feedback CMB with:</p> <ul class="list-disc list-inside mb-4 text-sm text-white/60 space-y-1"> <li>No <code class="text-purple-300/80">lineage.parents</code> (it is not a response to a specific signal)</li> <li>Rich CAT7 categories encoding the knowledge to be injected</li> <li>Validator authority (Section 6.5) &mdash; enters at anchor weight 2.0</li> </ul> <div class="bg-white/[0.03] border border-white/[0.06] rounded-lg p-4 mb-4 font-mono text-xs text-purple-300 overflow-x-auto"> <pre>focus:       &quot;This mesh reviews backend services. Frontend framework
               releases are a separate concern.&quot;
 issue:       &quot;Feed signals about frontend framework releases are
               out-of-scope noise for a backend review mesh.&quot;
@@ -457,12 +457,12 @@ Directive feedback is the protocol equivalent of <span class="text-white/90">pre
     }
   }
 }</code></pre> </div>  <p class="mb-6 text-sm text-white/50"> <code class="text-purple-300/80">metadata.createdBy</code> identifies the author, and <code class="text-purple-300/80">metadata.createdByNodeId</code> is bound to the
-      author&rsquo;s key by the CMB signature (&sect;18.3.1). Validator authority <span class="text-red-400 font-mono text-xs">MUST</span> be resolved through
-      the signed role-grant chain rooted at the pinned anchor (&sect;6.5&ndash;&sect;6.6) before anchor
+      author&rsquo;s key by the CMB signature (&sect;18.3.1). Validator authority <span class="text-red-400 font-mono text-xs">MUST</span> be resolved against
+      the receiver&rsquo;s in-force set of grants under the pinned anchor (&sect;6.5&ndash;&sect;6.6) before anchor
       weight 2.0 is applied. A <code class="text-purple-300/80">lifecycleRole</code> self-declared in the
       handshake (<a href="/spec/mmp/connection" class="text-purple-400 hover:text-purple-300 transition-colors">Section 5.2</a>)
-      is advisory only and <span class="text-red-400 font-mono text-xs">MUST NOT</span> confer validation weight. Revocation
-      (<code class="text-purple-300/80">role-revoke</code>, &sect;6.6) immediately withdraws the elevated weight.
+      is advisory only and <span class="text-red-400 font-mono text-xs">MUST NOT</span> confer validation weight. A revoke of the author&rsquo;s grant
+      (&sect;6.6.5) withdraws the elevated weight at each receiver as soon as that receiver holds the revoke.
 </p>  <h3 class="font-display text-base text-white/90 mb-3 mt-10">Q&amp;A</h3> <div class="space-y-4 mb-6"> <div> <p class="text-sm font-medium text-white/70 mb-1">How is feedback modulation different from just sending a message?</p> <p class="text-xs text-white/50">
 A message (<code class="text-purple-300/80">message</code> frame) is a transport-layer event. It does not enter SVAF
           evaluation, does not produce anchor weights, and does not modulate CfC state. A feedback CMB is a cognitive-layer

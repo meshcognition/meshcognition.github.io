@@ -398,8 +398,8 @@ carry any <code class="text-purple-300/80">parents</code> from the severed chain
       (<code class="text-purple-300/80">tethered</code> | <code class="text-purple-300/80">severed</code>),
       integrator nodeId, and integrator time &mdash; serialized with the &sect;8.2.1 length-prefix
       discipline under the domain tag <code class="text-purple-300/80">mmp-tether-v1</code> and signed
-      with the integrator&rsquo;s identity key (&sect;18.3.1; verification resolves the key through
-      &sect;6.6). A receiver that cannot resolve the anchor <span class="text-green-400 font-mono text-xs">MAY</span> treat a verified attestation as the
+      with the integrator&rsquo;s identity key (&sect;18.3.1; verification resolves the key by the
+      integrator&rsquo;s nodeId, &sect;3.4, and its authority from the receiver&rsquo;s in-force set, &sect;6.6). A receiver that cannot resolve the anchor <span class="text-green-400 font-mono text-xs">MAY</span> treat a verified attestation as the
       certificate&rsquo;s standing &mdash; <span class="text-white/90">attested-by-integrator</span>, weighed by the integrator&rsquo;s
       resolved authority (&sect;6.5&ndash;&sect;6.6) &mdash; instead of unchecked; an attestation whose
       signature fails against the integrator&rsquo;s resolved key <span class="text-red-400 font-mono text-xs">MUST</span> be discarded (a forged

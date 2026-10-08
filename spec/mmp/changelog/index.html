@@ -202,7 +202,46 @@ Complete version history of this specification. <strong>Every published version 
       over LAN and over an internet relay. 2.0 re-derives the specification from the implementation as
       it now runs, after the record model advanced and the text did not follow. Errata that change no
       requirement may be noted here without a version bump.
-</p> <div class="overflow-x-auto"> <table class="w-full text-sm"> <thead><tr class="border-b border-white/10"><th class="text-left font-mono text-xs text-white/40 pb-2 pr-4">Version</th><th class="text-left font-mono text-xs text-white/40 pb-2 pr-4">Date</th><th class="text-left font-mono text-xs text-white/40 pb-2">Changes</th></tr></thead> <tbody class="text-white/60"> <tr class="border-b border-white/[0.04]"><td class="py-2 pr-4 font-mono text-xs">2.0</td><td class="py-2 pr-4">2026-08-09</td><td class="py-2"> <strong>Re-derived and corrected as an executable contract.</strong> 1.0 and 1.1 were
+</p> <div class="overflow-x-auto"> <table class="w-full text-sm"> <thead><tr class="border-b border-white/10"><th class="text-left font-mono text-xs text-white/40 pb-2 pr-4">Version</th><th class="text-left font-mono text-xs text-white/40 pb-2 pr-4">Date</th><th class="text-left font-mono text-xs text-white/40 pb-2">Changes</th></tr></thead> <tbody class="text-white/60"> <tr class="border-b border-white/[0.04]"><td class="py-2 pr-4 font-mono text-xs">2.0</td><td class="py-2 pr-4">2026-10-08</td><td class="py-2"> <strong>&sect;6.6 authority by reference: grants, revokes and endorsements resolved as a set (2026-10-08; no version bump;
+            replaces the <code class="text-purple-300/80">role-grant</code> and <code class="text-purple-300/80">role-revoke</code>
+frames with four <code class="text-purple-300/80">authority-*</code> frames; adds the authority-v2 and ed25519-strict-v2 vectors and ten
+            &sect;19.1 constants).</strong> &sect;6.6 resolved a role at a time <em>T</em>
+by replaying grants and revokes in the order of times their signers chose, with delegation at any depth, gossip in
+            any order and cascading revocation. That is consensus without a consensus mechanism, and the reference runtime&rsquo;s
+            implementation of it failed three independent reviews on exactly that: arrival-order divergence, backdated revokes,
+            flooding and eviction of honest records, and exponential resolution of cyclic revoke patterns. Authority is now a
+            function of the set of verified statements a node holds, and no timestamp takes part. A grant, a revoke and an
+            endorse are each identified by the SHA-256 of their canonical signed bytes
+            (<code class="text-purple-300/80">mmp-authority-v1</code>), and each names the grant it is made under
+            (<code class="text-purple-300/80">authorisedBy</code>) and its targets by those ids, so the statements form a DAG.
+            A revoke removes a grant when its signer is the anchor or stands above that grant on its chain. An endorse keeps
+            grants and revokes alive once a revoke has cut them off, never what a quota dropped, and never restores their signer;
+            its bucket keeps what it rescues, against its own quotas. Resolution runs depth by depth in linear time. Each
+            grant&rsquo;s bucket keeps at most 256 statements, revokes and endorses first, by ascending id, and at most 16
+            delegating grants, so no signer can displace another, and at most 69,888 statements can be in force below a
+            compromised depth-1 holder, which the section proves. The anchor is a pinned key set with a threshold; a single
+            key is the 1-of-1 case. Delegation stops at depth 4 (anchor, deployment admin, world admin, seat issuer, seat).
+            New roles: <code class="text-purple-300/80">admin</code> takes over the granted anchor role, and <code class="text-purple-300/80">issuer</code>
+admits nodes with no lifecycle authority. A grant may carry a scope, an opaque path compared exactly and never
+            normalised, which only narrows down a chain and limits lifecycle authority to CMBs inside it. Every node verifies statements by one Ed25519 rule (&sect;18.3.2: canonical
+            encodings, keys and <em>R</em> of prime order, <em>S</em> &lt; <em>L</em>, cofactorless), and a nodeId is signed in
+            its one canonical form. Anti-entropy is set union, compared by an authority root over the in-force set and the pin,
+            which an environment records, with its live set, to bind a run or a decision to the authority it was taken under.
+            Outcomes that must be agreed are decided once by their environment; mesh weights are judged by the receiver when it
+            applies them, inside a deterministic run against the root of the tick. Migration is a flag day: anchor grants are
+            re-issued one for one and deeper chains within the cap, 0.13 grant entries stay legacy claims, and the revoke cutoff
+            and every time rule are removed. This supersedes drafts #21, #32, #33 and #36.
+<br><br> <strong>&sect;3.4/&sect;5.2 identity conflict (carried from draft #21; adds error 1009).</strong> The specification
+            said nothing about a bound nodeId presenting a different proven key, and contradicted itself on a same-key one:
+            &sect;3.4 closed a second connection for a nodeId with 1005, &sect;4.6 required it to be kept as a second path, and
+            &sect;4.4.7 let the relay replace the first. &sect;3.4 now binds each nodeId to one key, from a handshake, the anchor,
+            an in-force grant or an operator-accepted pin, and no source overrides a different key. A session that proves a
+            different key for a bound nodeId is an identity conflict: closed with the new error 1009
+<code class="text-purple-300/80">IDENTITY_CONFLICT</code>, recorded with both keys, reported to the operator, and
+            resolved only by an operator act. A conflict changes bindings, never authority. A session that proves the bound
+            key is the same peer and is never refused as a duplicate: on another transport it is a second path, and on the
+            same transport a newer confirmed session supersedes the older. 1005 remains for Legacy Import only.
+</td></tr> <tr class="border-b border-white/[0.04]"><td class="py-2 pr-4 font-mono text-xs">2.0</td><td class="py-2 pr-4">2026-08-09</td><td class="py-2"> <strong>Re-derived and corrected as an executable contract.</strong> 1.0 and 1.1 were
             implemented and interoperating across Windows, macOS and iOS, over LAN and relay. What
             changed is that the runtime&rsquo;s record model advanced — a two-section record, a
             Merkle-derived address, a new signing payload — while the published text continued to

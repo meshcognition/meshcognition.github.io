@@ -262,7 +262,8 @@ compatibility to preserve, and a silent alias would hide the rename from the nex
 </blockquote>
 <h2 id="abstract">Abstract</h2>
 <p>MMP §5.8 mesh rooms give cognitive meshes an isolation primitive: nodes in
-different rooms do not discover each other at mDNS or relay level. This is
+different rooms never exchange application traffic, because the authenticated
+handshake refuses a room mismatch. This is
 sufficient for small dev teams who already know each other’s room names
 and coordinate the shared secret out of band.</p>
 <p>It is <strong>not</strong> sufficient for the UX model end users expect from chat
@@ -280,8 +281,11 @@ the minimal primitive.</p>
 <h3 id="what-mmp-58-already-provides">What MMP §5.8 already provides</h3>
 <ul>
 <li><strong>LAN rooms</strong>: a node setting <code>SYM_ROOM=&#x3C;name></code> advertises on
-<code>_&#x3C;name>._tcp</code> via Bonjour/mDNS. Nodes in different rooms never see
-each other at mDNS. Membership is per-process, constructor-locked.</li>
+<code>_sym._tcp</code> with TXT <code>room=&#x3C;name></code> (§5.1). Nodes in different rooms are
+mutually visible at mDNS and are separated by the authenticated handshake,
+not by discovery. (Per-room service types <code>_&#x3C;name>._tcp</code> are the legacy
+mapping, kept only during migration.) Membership is per-process,
+constructor-locked.</li>
 <li><strong>Relay channels</strong>: the <code>sym-relay</code> server maps tokens to channels
 (<code>SYM_RELAY_CHANNELS=token1:channel1,...</code>). Each token reaches exactly
 one channel; channels are isolated routes on the relay. Peers on the

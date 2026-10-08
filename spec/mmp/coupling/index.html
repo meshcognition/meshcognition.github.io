@@ -278,9 +278,9 @@ Because <code class="text-purple-300/80">totalDrift</code> blends content drift 
       claimed for it.
 </p> <p class="mb-4 text-sm"> <span class="text-white/90">Embedding vectors are receiver-local.</span> x<sub>f</sub> <span class="text-red-400 font-mono text-xs">MUST</span> be computed by the receiver from the
       category&rsquo;s own <code class="text-purple-300/80">text</code>, in the receiver&rsquo;s own encoder. An
-      emitter <span class="text-red-400 font-mono text-xs">MUST NOT</span> include embedding vectors in a record; a receiver <span class="text-green-400 font-mono text-xs">MAY</span> accept a record that
-      carries them, but <span class="text-red-400 font-mono text-xs">MUST</span> re-encode from text and <span class="text-red-400 font-mono text-xs">MUST NOT</span> use a transmitted vector for admission.
-<span class="text-green-400 font-mono text-xs">MAY</span> here means the record is not malformed &mdash; the vector is ignored, never honoured.
+      emitter <span class="text-red-400 font-mono text-xs">MUST NOT</span> include embedding vectors in a record, and a Core Secure receiver refuses a record that
+      carries one: the record schema is closed (&sect;8.8.5 step 1), and a vector is a member it does not define. Under
+      any profile a receiver <span class="text-red-400 font-mono text-xs">MUST</span> encode from text and <span class="text-red-400 font-mono text-xs">MUST NOT</span> use a transmitted vector for admission.
       The reason is that a foreign vector is <em>unusable</em>, not merely untrusted: drift is measured against
       the receiver&rsquo;s anchors in the receiver&rsquo;s encoder, so a vector produced by a different encoder is
       not comparable &mdash; the comparison is meaningless rather than imprecise, and no signature can make a
@@ -365,21 +365,35 @@ If admitted (κ ∈ aligned or guarded), the implementation <span class="text-re
 </p> <h3 class="font-display text-base text-white/90 mb-3">9.2.2 Delivery vs Memory Admission &mdash; Directed and Autonomous CMBs</h3> <p class="mb-4 text-sm">
 SVAF governs two <em>separate</em> receiver decisions that implementations <span class="text-red-400 font-mono text-xs">MUST</span> not conflate:
 </p> <ul class="space-y-2 mb-4 text-sm"> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span><span class="text-white/90">Memory admission</span> &mdash; whether the incoming CMB is stored (remixed with lineage) into the receiver&rsquo;s local memory. This is always governed by the &sect;9.2 band-pass decision &kappa;.</li> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span><span class="text-white/90">Delivery (surfacing)</span> &mdash; whether the CMB is surfaced to the receiver&rsquo;s application/agent layer for it to act on. Whether SVAF gates delivery depends on how the CMB is <em>bound</em>.</li> </ul> <p class="mb-4 text-sm">
-A CMB&rsquo;s <span class="text-white/90">binding</span> is determined by its transport routing envelope (&sect;4.4.4) &mdash; the
-      presence or absence of a <code class="text-purple-300/80">to</code> recipient:
-</p> <ul class="space-y-3 mb-4 text-sm"> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span> <span class="text-white/90">Room-bound (autonomous).</span> A CMB broadcast to its authenticated room with no
-<code class="text-purple-300/80">to</code> recipient. The receiver evaluates it autonomously: SVAF
+A CMB&rsquo;s <span class="text-white/90">binding</span> is determined by its <span class="text-white/90">authenticated recipient</span>,
+<code class="text-purple-300/80">metadata.to</code>: the author signs it in the &sect;8.8.4 payload, and on a
+      sealed frame it is also bound into the AEAD associated data (&sect;18.2.1). A receiver <span class="text-red-400 font-mono text-xs">MUST</span> take the binding
+      from <code class="text-purple-300/80">metadata.to</code> of the record it verified (&sect;8.8.5), and in Core
+      Secure it <span class="text-red-400 font-mono text-xs">MUST NOT</span> take it from a transport routing envelope (&sect;4.4.4) or from any other unsigned field.
+      A Legacy Import profile (&sect;17.3), whose records may carry no signed audience, states its own rule. The envelope is not
+      authenticated, the relay does not forward its <code class="text-purple-300/80">to</code>, and under per-session
+      encryption every sealed frame is addressed to exactly one peer, whether the record inside it is directed or
+      room-bound &mdash; so an envelope-derived binding would make every room broadcast directed, and would let
+      whoever writes envelopes decide what reaches an agent unfiltered.
+</p> <ul class="space-y-3 mb-4 text-sm"> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span> <span class="text-white/90">Room-bound (autonomous).</span> A CMB whose <code class="text-purple-300/80">metadata.to</code> is null: it is
+        addressed to its authenticated room, however many frames carried it. The receiver evaluates it autonomously: SVAF
         gates <em>both</em> memory admission and delivery. A room-bound CMB that SVAF rejects (or deems
         redundant) <span class="text-red-400 font-mono text-xs">MUST NOT</span> be surfaced to the application layer &mdash; this is receiver-autonomous
         attention, the mechanism that keeps broadcast traffic from overwhelming every node. (Mood is the
         sole exception &mdash; &sect;9.3.)</li> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span> <span class="text-white/90">Peer-bound (directed).</span> A CMB addressed to a specific recipient
-        (<code class="text-purple-300/80">to</code> = this node, &sect;4.4.4). A directed CMB is a request
+        (<code class="text-purple-300/80">metadata.to</code> = this node). A directed CMB is a request
         from one agent to another; the receiver <span class="text-red-400 font-mono text-xs">MUST</span> surface it to the application/agent layer
 <em>unconditionally</em>, regardless of the SVAF verdict. For a directed CMB, SVAF governs
 <em>memory admission only</em> &mdash; the receiver <span class="text-green-400 font-mono text-xs">MAY</span> still decline to store a directed CMB it
         finds redundant or foreign, but it <span class="text-red-400 font-mono text-xs">MUST NOT</span> withhold delivery on those grounds. Suppressing a
         peer-bound CMB because SVAF scored it low is a conformance defect (the agent was spoken to and did
-        not hear it).</li> </ul> <p class="mb-4 text-sm">
+        not hear it). A receiver <span class="text-green-400 font-mono text-xs">MAY</span> refuse, before delivery, a directed CMB whose signed
+<code class="text-purple-300/80">createdTimestamp</code> is older than the window over which it keeps the
+        marks it de-duplicates delivery by. That is replay protection, not withholding: a record older than the window
+        could be one already delivered and forgotten.</li> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span> <span class="text-white/90">Addressed to another node.</span> A CMB whose <code class="text-purple-300/80">metadata.to</code> names a node
+        other than the receiver fails the recipient-audience check of &sect;8.8.5 (step 7). It <span class="text-red-400 font-mono text-xs">MUST NOT</span> be delivered
+        or admitted. This is the case a misrouted frame or a forwarded copy of someone else&rsquo;s directed record
+        produces; the mood exception of &sect;9.3 does not apply to it.</li> </ul> <p class="mb-4 text-sm">
 Delivery <span class="text-red-400 font-mono text-xs">MUST</span> be <span class="text-white/90">exactly-once</span> per received CMB: a directed CMB that SVAF <em>admits</em>
 surfaces through the normal admission path; a directed CMB that SVAF <em>rejects</em> surfaces through
       the unconditional-delivery rule above. Implementations <span class="text-red-400 font-mono text-xs">MUST</span> ensure these two paths do not both
@@ -395,18 +409,35 @@ Because delivery and memory admission are decoupled, a delivered CMB <span class
       directed delivery-without-admission) alongside the SVAF <code class="text-purple-300/80">decision</code>.
 </p> <h3 class="font-display text-base text-white/90 mb-3">9.3 Mood category extraction</h3> <p class="mb-4 text-sm">
 Mood is a CAT7 category within the CMB; it is also carried as its own lightweight frame type
-      (<code class="text-purple-300/80">mood</code>, &sect;7.1) for application-layer mood broadcast,
+      (<code class="text-purple-300/80">mood</code>, &sect;7.1) for sharing mood with a connected peer,
       distinct from <code class="text-purple-300/80">cmb</code> frames &mdash; in either carrier, mood
-      delivery is not SVAF-gated memory admission. Affective state crosses all
+      delivery is not SVAF-gated memory admission. Mood text is cognitive content: in Core Secure the
+<code class="text-purple-300/80">mood</code> frame travels only sealed, as the inner frame of
+<code class="text-purple-300/80">control-encrypted</code> (&sect;7.1, &sect;18.2.1), and is attributed to the
+      session&rsquo;s proven peer. Affective state crosses all
       domain boundaries &mdash; this is the only category with this property.
+</p> <p class="mb-4 text-sm" id="mood-frame"> <span class="text-white/90">The mood frame.</span> <code class="text-purple-300/80">&#123; type: &quot;mood&quot;, mood, context, timestamp &#125;</code>
+(§7.1, <a href="/spec/mmp/schema/control-frame.schema.json" class="text-purple-400 hover:text-purple-300">control-frame.schema.json</a>):
+<code class="text-purple-300/80">mood</code> is text of 1 to 1,024 characters, <code class="text-purple-300/80">context</code>
+is text of at most 4,096 characters or null, and <code class="text-purple-300/80">timestamp</code> is the
+      sender&rsquo;s, information only. The frame names no sender and carries no valence or arousal (the CMB mood category
+      carries those). It is session-scoped: in Core Secure it travels only on a confirmed session, as the inner frame of
+<code class="text-purple-300/80">control-encrypted</code> (§18.2.1), and a mood frame in clear on a CONNECTED
+      session is discarded (§7.1). A receiver attributes it to the session&rsquo;s proven nodeId and the name the handshake
+      bound to it (§5.2), and refuses a mood frame that carries any other member, a sender field included. It is not a
+      record. It carries no signature, and a receiver <span class="text-red-400 font-mono text-xs">MUST NOT</span> store it, relay it, remix it or treat it as a CMB; it
+      reports it with no record verification (verification null) together with the session&rsquo;s facts. A receiver
+<span class="text-green-400 font-mono text-xs">MAY</span> weigh the mood against its own state, for example by drift, and surface or ignore it; neither is memory
+      admission.
 </p> <p class="mb-4 text-sm">
 When SVAF rejects a CMB (totalDrift &gt; T<sub>guarded</sub>), the receiving node <span class="text-red-400 font-mono text-xs">MUST</span> still
       inspect the <code class="text-purple-300/80">mood</code> category. If the mood category contains a
       non-neutral value (text &ne; &quot;neutral&quot;), the implementation <span class="text-red-400 font-mono text-xs">MUST</span> deliver the mood category&rsquo;s <code class="text-purple-300/80">text</code> to the application layer for
       autonomous processing; <code class="text-purple-300/80">valence</code> and
 <code class="text-purple-300/80">arousal</code> <span class="text-yellow-400 font-mono text-xs">SHOULD</span> be included when present (they are
-      RECOMMENDED, not required, at emission &mdash; &sect;8.2). The full CMB is not stored, but the
-      mood category is not lost.
+      RECOMMENDED, not required, at emission &mdash; &sect;8.2). Under <code class="text-purple-300/80">mmp-sig-v2.0</code>
+they are unsigned and a Core Secure verifier drops them (&sect;8.8.4), so in Core Secure they are not present and
+      the signed mood text is delivered alone. The full CMB is not stored, but the mood category is not lost.
 </p> <p class="mb-6 text-sm">
 This ensures that a coding agent&rsquo;s observation &ldquo;user exhausted after 3 hours debugging&rdquo;
       reaches a music agent even though the focus (&ldquo;debugging auth module&rdquo;) and issue
@@ -435,6 +466,19 @@ Cold-start convergence time depends on CMB frequency, category relevance, and mo
       convergence typically occurs within 2&ndash;5 CMB exchanges. For agents with no domain overlap
       (e.g., a fitness agent and a legal agent), convergence may never occur &mdash; and that is correct.
       They couple only through mood.
+</p> <p class="mb-4 text-sm" id="replayed-context"> <span class="text-white/90">Replayed context.</span> A newly admitted peer has nothing of a node&rsquo;s to evaluate against until the node
+      next emits, so a node <span class="text-green-400 font-mono text-xs">MAY</span> replay a few of its own recent records to it as context. Whether or not it does, the
+      first sealed frame a node sends on a Core Secure session after it admits that session (&sect;5.8.1) <span class="text-red-400 font-mono text-xs">MUST</span> be one
+<code class="text-purple-300/80">cmb-anchors</code> frame, naming the records it is about to replay, or none with
+<code class="text-purple-300/80">keys: []</code>. It then sends each named record as an ordinary
+<code class="text-purple-300/80">cmb-encrypted</code> frame on the same session. The frame also tells the peer that
+      the node holds the session: it guarantees that a relay client hears a sealed frame from its server on every
+      admitted session, which supersession waits for (&sect;5.2.2).
+</p> <div class="bg-white/[0.03] border border-white/[0.06] rounded-lg p-4 mb-4 font-mono text-sm text-purple-300 overflow-x-auto"> <pre>{ &quot;type&quot;: &quot;cmb-anchors&quot;, &quot;keys&quot;: [&quot;cmb-&lt;64 lowercase hex&gt;&quot;, &quot;...&quot;] }</pre> </div> <ul class="space-y-2 mb-4 text-sm"> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span><span class="text-white/90">Sender.</span> <code class="text-purple-300/80">keys</code> lists the cognition keys (&sect;8.8.2) of the records to follow, in the order they will be sent, at most 50. A node <span class="text-red-400 font-mono text-xs">MUST</span> replay only records it authored itself and signed under <code class="text-purple-300/80">mmp-sig-v2.0</code>, never another node&rsquo;s (&sect;15.7: replay is not forwarding), and only records it may seal into that session (&sect;18.2.1: its room, and no other recipient). It <span class="text-yellow-400 font-mono text-xs">SHOULD</span> replay at most 5 records per admission and <span class="text-red-400 font-mono text-xs">MUST NOT</span> send a non-empty <code class="text-purple-300/80">cmb-anchors</code> to one peer more than once a minute; the empty list goes on every admission. The frame is a sealed control frame (&sect;7.1), unsigned and session-bound: it speaks only for the session&rsquo;s proven peer, about records that peer authored.</li> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span><span class="text-white/90">Receiver.</span> It keeps the key set for that session, replacing any earlier set from it. A record that then arrives on that session with a listed key goes through &sect;8.8.5 verification and receiver-autonomous admission (&sect;9.2) exactly like any other record; the receiver <span class="text-green-400 font-mono text-xs">MAY</span> mark it as replayed context, for example to its application, so that it is not read as a fresh observation, but only when the record&rsquo;s signed <code class="text-purple-300/80">createdByNodeId</code> is the session&rsquo;s proven nodeId. A listed key on another author&rsquo;s record marks nothing.</li> <li class="pl-4 relative"><span class="absolute left-0 text-purple-400/60">&mdash;</span><span class="text-white/90">What it never does.</span> <code class="text-purple-300/80">cmb-anchors</code> <span class="text-red-400 font-mono text-xs">MUST NOT</span> change how a record is verified, admitted, delivered or weighted, and it never causes a record to be accepted. A replayed record is the author&rsquo;s original signed record: it keeps its key, its assertion identity and its signed time, and a receiver that already holds it deduplicates it (&sect;8.8.2). It asserts nothing new, so it is not an emission under &sect;15.7.</li> </ul> <p class="mb-6 text-sm">
+Why a separate frame. The record envelope carries the record and nothing else (&sect;18.2.1), and an unsigned flag
+      beside it would be the kind of unauthenticated top-level field &sect;8.8.3 rules out. The earlier runtime marked
+      replayed records with an <code class="text-purple-300/80">_anchor</code> flag on the record frame; a session-bound
+      list sent ahead of the records says the same thing inside the session&rsquo;s protection.
 </p> <h3 class="font-display text-base text-white/90 mb-3 mt-8">Q&amp;A</h3> <div class="space-y-3 mb-6"> <div class="bg-white/[0.02] border border-white/[0.05] rounded-lg p-3"> <p class="text-sm text-white/70 font-medium mb-1">Why per-category evaluation instead of whole-signal accept/reject?</p> <p class="text-xs text-white/50">Relevance is not binary. A fitness agent’s &quot;sedentary 3 hours, exhausted&quot; has irrelevant focus for a music agent but highly relevant mood. Whole-signal evaluation loses the mood. Per-category evaluation lets SVAF accept the mood dimension while rejecting the focus dimension of the same signal.</p> </div><div class="bg-white/[0.02] border border-white/[0.05] rounded-lg p-3"> <p class="text-sm text-white/70 font-medium mb-1">Why is mood always delivered even when the CMB is rejected?</p> <p class="text-xs text-white/50">Affect crosses all domain boundaries — the trained model studied in the SVAF paper converged on the same rule, with mood emerging as the highest gate value (0.50) without supervision. A rejected CMB means the domains are different, not that the user’s emotional state is irrelevant.</p> </div><div class="bg-white/[0.02] border border-white/[0.05] rounded-lg p-3"> <p class="text-sm text-white/70 font-medium mb-1">Why two levels of coupling (peer drift + content drift)?</p> <p class="text-xs text-white/50">Peer drift (aggregate, peer-level) measures cognitive proximity — are these agents thinking about similar things? Content drift (SVAF, per-category) measures signal relevance — is this specific observation useful? Both are needed. Close peers can send irrelevant signals. Distant peers can send relevant mood. Both are derived from the peer’s CMBs, not from any exchanged hidden state (§2.7).</p> </div><div class="bg-white/[0.02] border border-white/[0.05] rounded-lg p-3"> <p class="text-sm text-white/70 font-medium mb-1">Two agents just connected and peer drift is 0.9. Is something wrong?</p> <p class="text-xs text-white/50">No. This is expected at first contact. Agents with no shared cognitive history start with high drift. The bootstrapping path is: (1) mood fast-coupling delivers affective state immediately, (2) SVAF evaluates individual CMBs independently of peer drift — relevant content is accepted even from rejected peers, (3) accepted CMBs shift the receiving agent’s cognitive state, narrowing peer drift over cycles. Convergence requires relevant content exchange, not time.</p> </div> </div> <div class="bg-white/[0.03] border border-white/[0.06] rounded-lg p-4"> <p class="text-sm text-white/50"> <span class="text-purple-400 font-mono text-xs">Learn more</span> &nbsp;
 <a href="https://meshcognition.org/research" class="text-purple-400 hover:text-purple-300 transition-colors">SVAF: per-category Memory Evaluation</a> &mdash;
         two-level coupling (peer drift + content drift), per-category gate analysis, per-agent temporal drift,

@@ -213,7 +213,13 @@ The <code class="text-purple-300/80">nodeId</code> <span class="text-red-400 fon
 </p> <p class="mb-6 text-sm">
 On the wire, the nodeId <span class="text-red-400 font-mono text-xs">MUST</span> be encoded as a lowercase hexadecimal string with hyphens
       (e.g., <code class="text-purple-300/80">0192e4a2-7b5c-7def-8a3b-9c4d5e6f7a8b</code>).
-      Implementations <span class="text-red-400 font-mono text-xs">MUST</span> use case-insensitive comparison when matching nodeIds.
+      A nodeId has that one spelling: a receiver compares nodeIds exactly, and a nodeId in any other spelling in a
+      signed field (a record&rsquo;s <code class="text-purple-300/80">createdByNodeId</code> or
+<code class="text-purple-300/80">to</code>, a handshake hello&rsquo;s <code class="text-purple-300/80">nodeId</code> (&sect;5.2), an
+      authority statement&rsquo;s subject) makes that record, statement or handshake
+      malformed (&sect;8.8.5, &sect;5.2, &sect;6.6.3), because the bytes signed are exactly those characters. A nodeId read from
+      an unsigned local source, such as configuration or a Legacy Import store (&sect;17.3), <span class="text-green-400 font-mono text-xs">MAY</span> be lowercased
+      before it is compared.
       Existing nodes with UUID v4 identities <span class="text-green-400 font-mono text-xs">MAY</span> continue to use them &mdash; peers <span class="text-red-400 font-mono text-xs">MUST</span> accept
       both v4 and v7 formats.
 </p> <h3 class="font-display text-base text-white/90 mb-3">3.1.2 name</h3> <p class="mb-6 text-sm">

@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MMP Extension: Admission Attestations (sym-attest) — Mesh Memory Protocol</title><meta name="description" content="The wire form of admission attestations: a signed, chained attestation per gated record, signed checkpoints over each chain, witness co-signatures, and informational node statistics. Negotiated as sym-attest-v1."><link rel="canonical" href="https://meshcognition.org/spec/mmp/extensions/sym-attest/"><meta name="author" content="Hongwei Xu"><meta name="publisher" content="SYM.BOT"><meta name="keywords" content="Mesh Cognition, Mesh Memory Protocol, MMP, SVAF, Symbolic-Vector Attention Fusion, distributed intelligence, multi-agent systems, collective intelligence, open protocol, per-node sovereignty, content-hash lineage, Cognitive Memory Blocks, CMB, on-device AI, CfC, Liquid Neural Networks, Hongwei Xu, SYM.BOT"><meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large"><meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" content="#f4f1ea"><meta property="og:type" content="website"><meta property="og:site_name" content="Mesh Cognition"><meta property="og:title" content="MMP Extension: Admission Attestations (sym-attest) — Mesh Memory Protocol"><meta property="og:description" content="The wire form of admission attestations: a signed, chained attestation per gated record, signed checkpoints over each chain, witness co-signatures, and informational node statistics. Negotiated as sym-attest-v1."><meta property="og:url" content="https://meshcognition.org/spec/mmp/extensions/sym-attest/"><meta property="og:locale" content="en_GB"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="MMP Extension: Admission Attestations (sym-attest) — Mesh Memory Protocol"><meta name="twitter:description" content="The wire form of admission attestations: a signed, chained attestation per gated record, signed checkpoints over each chain, witness co-signatures, and informational node statistics. Negotiated as sym-attest-v1."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Mesh Cognition","url":"https://meshcognition.org","description":"Home of Mesh Cognition — the cognitive architecture of the agentic mesh: center-free inference and learning among sovereign nodes, formalized as the Mesh Memory Protocol (MMP). Pioneered by SYM.BOT.","founder":{"@type":"Organization","name":"SYM.BOT","url":"https://sym.bot"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mesh Cognition","alternateName":"meshcognition.org","url":"https://meshcognition.org","description":"Home of Mesh Cognition and the Mesh Memory Protocol: the specification, research papers, and reference implementations.","publisher":{"@type":"Organization","name":"Mesh Cognition","url":"https://meshcognition.org"},"inLanguage":"en","license":"https://creativecommons.org/licenses/by/4.0/"}</script><style>article h2,article h3,article h4{scroll-margin-top:5rem}article pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}article code,article a{overflow-wrap:anywhere}article img,article svg,article video{max-width:100%;height:auto}article table{min-width:40rem}@media (max-width: 640px){article table{min-width:34rem}article .spec-md table{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto}article .spec-md th,article .spec-md td{min-width:9rem}}
+</style>
+<link rel="stylesheet" href="/_astro/error-handling.DhDUpKOB.css"></head> <body data-paper> <nav class="nav"> <div class="nav-inner"> <a class="brand" href="/"><span class="brand-tick"></span>Mesh Cognition</a> <div class="nav-links"> <a class="" href="/node">The Node</a><a class="" href="/#mission">Research</a><a class="active" href="/spec/mmp">Spec</a><a class="" href="/governance">Governance</a><a class="" href="/community">Community</a> </div> <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open navigation menu">MENU</button> </div> <div class="nav-mobile" id="nav-mobile" hidden> <a class="" href="/node">The Node</a><a class="" href="/#mission">Research</a><a class="active" href="/spec/mmp">Spec</a><a class="" href="/governance">Governance</a><a class="" href="/community">Community</a> </div> </nav> <script>
+  (() => {
+    const btn = document.querySelector('.nav-toggle');
+    const panel = document.getElementById('nav-mobile');
+    if (!btn || !panel) return;
+    const set = (open) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      btn.textContent = open ? 'CLOSE' : 'MENU';
+      panel.hidden = !open;
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    // A link tap navigates; close so a back-navigation does not restore an open panel.
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) set(false); });
+    // Escape closes, and the toggle regains focus — keyboard users must not be stranded in the panel.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    });
+  })();
+</script>  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-24">  <div class="flex flex-col md:flex-row gap-6 md:gap-8"> <aside class="md:w-56 shrink-0"> <div class="md:sticky md:top-16"> <div class="space-y-6"> <button id="spec-search-trigger" type="button" class="w-full flex items-center gap-2 text-xs text-white/40 hover:text-white/70 bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 mb-3 transition-colors" aria-label="Search the specification"> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"> <circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path> </svg> <span class="flex-1 text-left">Search the spec…</span> <kbd id="spec-search-kbd" class="font-sans text-[11px] leading-none text-white/50 border border-white/10 rounded px-1.5 py-1">Ctrl K</kbd> </button> <div id="spec-search-modal" class="hidden fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label="Spec search"> <div id="spec-search-backdrop" class="absolute inset-0 bg-[#262320]/25 backdrop-blur-[2px]"></div> <div class="relative mx-auto mt-[12vh] w-[92%] max-w-xl"> <div class="bg-[#f4f1ea] border border-white/10 rounded-xl shadow-2xl shadow-black/25 overflow-hidden" data-paper> <div class="flex items-center gap-3 px-4 border-b border-white/10"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-white/50"> <circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path> </svg> <input id="spec-search-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search the Mesh Memory Protocol spec…" class="flex-1 bg-transparent py-3.5 text-[15px] text-[#262320] placeholder:text-[#262320]/40 outline-none"> <kbd class="font-sans text-[11px] text-white/50 border border-white/10 rounded px-1.5 py-1">Esc</kbd> </div> <ul id="spec-search-results" class="max-h-[55vh] overflow-y-auto py-2"></ul> <div id="spec-search-hint" class="px-4 py-3 text-xs text-white/40 border-t border-white/10">
+Type to search every section · <span class="text-white/60">↑↓</span> to navigate · <span class="text-white/60">↵</span> to open
+</div> </div> </div> </div> <script>
+  (function () {
+    var trigger = document.getElementById('spec-search-trigger');
+    var modal = document.getElementById('spec-search-modal');
+    var backdrop = document.getElementById('spec-search-backdrop');
+    var input = document.getElementById('spec-search-input');
+    var list = document.getElementById('spec-search-results');
+    var hint = document.getElementById('spec-search-hint');
+    if (!trigger || !modal || !backdrop || !input || !list || !hint) return;
+
+    // Shortcut hint: ⌘K on Mac, Ctrl K elsewhere (default markup is the legible "Ctrl K").
+    var isMac = /Mac|iPhone|iPad|iPod/.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
+    var kbd = document.getElementById('spec-search-kbd');
+    if (kbd && isMac) kbd.textContent = '⌘K';
+
+    var index = null;
+    var loading = false;
+    var results = [];
+    var active = 0;
+
+    // Shown in the empty modal as one-tap entry points (keyboard-navigable like results).
+    var SUGGEST = [
+      { url: '/spec/mmp/architecture#hidden-state-locality', section: '§2.7', heading: 'Hidden State Locality', text: '' },
+      { url: '/spec/mmp/cmb', section: '§8', heading: 'CAT7 — Cognitive Memory Blocks', text: '' },
+      { url: '/spec/mmp/coupling#svaf', section: '§9.2', heading: 'SVAF — per-field evaluation', text: '' },
+      { url: '/spec/mmp/coupling', section: '§9.1', heading: 'Peer drift & coupling', text: '' },
+      { url: '/spec/mmp/blending', section: '§10', heading: 'State blending', text: '' },
+      { url: '/spec/mmp/remix', section: '§15', heading: 'Remix & lineage', text: '' },
+    ];
+
+    function ensureIndex() {
+      if (index || loading) return;
+      loading = true;
+      fetch('/spec/mmp/search-index.json', { cache: 'force-cache' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) { index = data; if (input.value) { results = search(input.value); render(); } })
+        .catch(function () { index = []; })
+        .then(function () { loading = false; });
+    }
+
+    function esc(s) {
+      return s.replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function highlight(text, terms) {
+      var out = esc(text);
+      for (var i = 0; i < terms.length; i++) {
+        if (!terms[i]) continue;
+        var re = new RegExp('(' + terms[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+        out = out.replace(re, '<mark class="bg-[oklch(0.55 0.08 40)]/25 rounded-sm px-0.5">$1</mark>');
+      }
+      return out;
+    }
+    // Window the snippet around the first matched term so the hit is always visible.
+    function snippet(text, terms) {
+      if (!text) return '';
+      var low = text.toLowerCase();
+      var at = -1;
+      for (var i = 0; i < terms.length; i++) {
+        var p = low.indexOf(terms[i]);
+        if (p !== -1 && (at === -1 || p < at)) at = p;
+      }
+      if (at <= 90) return text.slice(0, 200);
+      var start = Math.max(0, at - 70);
+      return '…' + text.slice(start, start + 200);
+    }
+
+    function search(q) {
+      if (!index) return [];
+      var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) return [];
+      var scored = [];
+      for (var j = 0; j < index.length; j++) {
+        var e = index[j];
+        var heading = e.heading.toLowerCase();
+        var section = e.section.toLowerCase();
+        var text = e.text.toLowerCase();
+        var score = 0, all = true;
+        for (var k = 0; k < terms.length; k++) {
+          var t = terms[k];
+          var inH = heading.indexOf(t) !== -1, inS = section.indexOf(t) !== -1, inT = text.indexOf(t) !== -1;
+          if (!inH && !inS && !inT) { all = false; break; }
+          if (heading.indexOf(t) === 0) score += 12;
+          else if (inH) score += 8;
+          if (inS) score += 3;
+          if (inT) score += 1;
+        }
+        if (all) scored.push({ e: e, s: score });
+      }
+      scored.sort(function (a, b) { return b.s - a.s; });
+      return scored.slice(0, 30).map(function (x) { return x.e; });
+    }
+
+    function rowsHTML(terms) {
+      return results.map(function (e, i) {
+        return '<li><a href="' + e.url + '" data-i="' + i + '" class="block px-4 py-2.5 ' +
+          (i === active ? 'bg-[oklch(0.55 0.08 40)]/12' : 'hover:bg-white/[0.04]') + ' transition-colors">' +
+          '<div class="flex items-baseline gap-2">' +
+          '<span class="text-[15px] text-white/90">' + highlight(e.heading, terms) + '</span>' +
+          '<span class="ml-auto shrink-0 font-mono text-[10px] text-[#c2440f]">' + esc(e.section) + '</span>' +
+          '</div>' +
+          (e.text ? '<div class="mt-0.5 text-xs text-white/60 line-clamp-2">' + highlight(snippet(e.text, terms), terms) + '</div>' : '') +
+          '</a></li>';
+      }).join('');
+    }
+
+    function render() {
+      var q = (input.value || '').trim();
+      var terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!q) {
+        hint.style.display = '';
+        list.innerHTML = '<li class="px-4 pt-3 pb-1 text-[10px] font-mono uppercase tracking-[0.12em] text-white/40">Jump to</li>' + rowsHTML([]);
+        return;
+      }
+      hint.style.display = 'none';
+      if (!results.length) {
+        list.innerHTML = '<li class="px-4 py-6 text-sm text-white/40">No matches. Try a different term.</li>';
+        return;
+      }
+      list.innerHTML = rowsHTML(terms);
+    }
+
+    function openModal() {
+      ensureIndex();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      results = SUGGEST.slice();
+      active = 0;
+      render();
+      setTimeout(function () { input.focus(); }, 30);
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function scrollActive() {
+      var el = list.querySelector('[data-i="' + active + '"]');
+      if (el) el.scrollIntoView({ block: 'nearest' });
+    }
+
+    trigger.addEventListener('click', openModal);
+    backdrop.addEventListener('click', closeModal);
+
+    input.addEventListener('input', function () {
+      results = input.value.trim() ? search(input.value) : SUGGEST.slice();
+      active = 0;
+      render();
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, results.length - 1); render(); scrollActive(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); scrollActive(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (results[active]) window.location.href = results[active].url; }
+      else if (e.key === 'Escape') { closeModal(); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = document.activeElement ? document.activeElement.tagName : '';
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openModal(); else closeModal();
+      } else if (e.key === '/' && modal.classList.contains('hidden') && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        openModal();
+      }
+    });
+  })();
+</script> <details class="md:hidden bg-white/[0.02] border border-white/[0.06] rounded-lg group"> <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs text-white/60 [&::-webkit-details-marker]:hidden"> <span class="font-mono text-purple-400">MMP v2.0</span> <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/30 group-open:hidden">Sections +</span> <span class="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/30 group-open:inline">Close −</span> </summary> <nav class="border-t border-white/[0.06] p-3" aria-label="MMP specification sections"> <div class="grid gap-0.5"> <a href="/spec/mmp" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">Overview</a><a href="/spec/mmp/conventions" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">1. Conventions</a><a href="/spec/mmp/architecture" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">2. Architecture</a><a href="/spec/mmp/identity" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">3. Identity (L0)</a><a href="/spec/mmp/transport" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">4. Transport (L1)</a><a href="/spec/mmp/connection" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">5. Connection (L2)</a><a href="/spec/mmp/memory" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">6. Memory (L3)</a><a href="/spec/mmp/frames" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">7. Frame Types</a><a href="/spec/mmp/cmb" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">8. CMBs (CAT7)</a><a href="/spec/mmp/coupling" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">9. Coupling &amp; SVAF (L4)</a><a href="/spec/mmp/blending" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">10. State Blending</a><a href="/spec/mmp/feedback" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">11. Feedback Modulation</a><a href="/spec/mmp/synthetic-memory" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">12. Synthetic Memory (L5)</a><a href="/spec/mmp/cognitive-state" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">13. Cognitive State (L6)</a><a href="/spec/mmp/application" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">14. Application (L7)</a><a href="/spec/mmp/remix" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">15. Remix</a><a href="/spec/mmp/extensions" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">16. Extensions</a><a href="/spec/mmp/conformance" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">17. Conformance</a><a href="/spec/mmp/security" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">18. Security</a><a href="/spec/mmp/constants" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">19. Configuration</a><a href="/spec/mmp/schema" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">20. JSON Schema</a><a href="/spec/mmp/references" class="text-xs py-1.5 px-2 rounded transition-colors text-white/45 hover:text-white/70">21. References</a> </div> </nav> </details> <nav class="hidden md:block bg-white/[0.02] border border-white/[0.06] rounded-lg p-4" aria-label="MMP specification sections"> <p class="font-mono text-xs text-white/30 mb-3"> <a href="/spec/mmp" class="text-purple-400 hover:text-purple-300 transition-colors">
+MMP Specification v2.0 </a> </p> <div class="grid gap-0.5"> <a href="/spec/mmp" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> Overview </a><a href="/spec/mmp/conventions" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 1. Conventions </a><a href="/spec/mmp/architecture" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 2. Architecture </a><a href="/spec/mmp/identity" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 3. Identity (L0) </a><a href="/spec/mmp/transport" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 4. Transport (L1) </a><a href="/spec/mmp/connection" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 5. Connection (L2) </a><a href="/spec/mmp/memory" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 6. Memory (L3) </a><a href="/spec/mmp/frames" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 7. Frame Types </a><a href="/spec/mmp/cmb" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 8. CMBs (CAT7) </a><a href="/spec/mmp/coupling" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 9. Coupling &amp; SVAF (L4) </a><a href="/spec/mmp/blending" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 10. State Blending </a><a href="/spec/mmp/feedback" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 11. Feedback Modulation </a><a href="/spec/mmp/synthetic-memory" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 12. Synthetic Memory (L5) </a><a href="/spec/mmp/cognitive-state" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 13. Cognitive State (L6) </a><a href="/spec/mmp/application" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 14. Application (L7) </a><a href="/spec/mmp/remix" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 15. Remix </a><a href="/spec/mmp/extensions" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 16. Extensions </a><a href="/spec/mmp/conformance" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 17. Conformance </a><a href="/spec/mmp/security" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 18. Security </a><a href="/spec/mmp/constants" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 19. Configuration </a><a href="/spec/mmp/schema" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 20. JSON Schema </a><a href="/spec/mmp/references" class="text-xs py-1 px-2 rounded transition-colors text-white/40 hover:text-white/70" title=""> 21. References </a> </div> </nav>   <div class="flex gap-2 pt-2"> <a href="/spec/mmp-v2.0.md" download class="text-xs px-2 py-1 rounded bg-white/[0.04] border border-white/10 hover:border-purple-500/30 transition-all text-white/40 font-mono" title="Download single-page Markdown">
+.md
+</a> <a href="/spec/mmp-v2.0.html" target="_blank" rel="noopener" class="text-xs px-2 py-1 rounded bg-white/[0.04] border border-white/10 hover:border-purple-500/30 transition-all text-white/40 font-mono" title="Open the single-page HTML">
+.html
+</a> </div> </div> </div> </aside> <article class="flex-1 min-w-0"> <div class="space-y-10 text-white/70 leading-relaxed text-[15px]">  <div class="spec-md"> <h1 id="mmp-extension-admission-attestations">MMP Extension: Admission Attestations</h1>
+<p><strong>Signed admission evidence, chained per attester, checkpointed and witnessed</strong></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Version</td><td>1.0.0</td></tr><tr><td>Status</td><td>Draft — Candidate Extension</td></tr><tr><td>Date</td><td>8 October 2026 (revised; first draft 2 October 2026)</td></tr><tr><td>Author</td><td>SYM.BOT</td></tr><tr><td>Negotiation token</td><td><code>sym-attest-v1</code></td></tr><tr><td>Extends</td><td><a href="/spec/mmp">MMP v2.0</a> — §9.2.1 (per-category verdicts), §16 (extension negotiation), §17.2 (admission attestations)</td></tr><tr><td>Canonical URL</td><td><a href="https://meshcognition.org/spec/mmp/extensions/sym-attest">https://meshcognition.org/spec/mmp/extensions/sym-attest</a></td></tr><tr><td>Licence</td><td>CC BY 4.0 (specification text)</td></tr></tbody></table>
+<hr>
+<h2 id="1-status">1. Status</h2>
+<p>This document is a <strong>Draft Candidate Extension</strong>. It defines four extension frames negotiated through MMP §16. It changes no core frame, record or construction.</p>
+<p>The SYM reference runtime already sends frames with this purpose, under the bare type names <code>attestation</code>, <code>checkpoint</code>, <code>witness</code> and <code>node-stats</code>. It sends them without negotiation and signs them with a construction that this document corrects. §9 lists the differences. This document defines the registered form, which an implementation sends only under the negotiated token. Promotion to Published follows §10.</p>
+<h2 id="2-conventions-and-conformance">2. Conventions and conformance</h2>
+<p>The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY in this document are to be interpreted as described in RFC 2119 and RFC 8174 when, and only when, they appear in all capitals.</p>
+<p>A node claims conformance by offering <code>sym-attest-v1</code> in its handshake and following §4–§8 with every peer that selects it. <code>lp(x)</code>, <code>decimal(x)</code> and NFC are as defined in MMP §8.8.4. Every signature here is an Ed25519 signature by an identity key, verified by the one rule of MMP §18.3.2. The frames’ shapes are published as <a href="/spec/mmp/schema/sym-attest-frame.schema.json">sym-attest-frame.schema.json</a>: every object is closed, and a frame that fails it is discarded whole. The draft vector <a href="/spec/mmp/conformance/v2/sym-attest-v1.json">sym-attest-v1.json</a> pins the four signed constructions, a chain of three checkpoints with 1-, 2- and 3-leaf segments, a witness, three conflicting pairs, two pairs that are not conflicts, and the link checks.</p>
+<h2 id="3-abstract">3. Abstract</h2>
+<p>MMP §17.2 requires a cognitive node’s admission attestations to “expose the observable decision and per-category evidence”, and §9.2.1 fixes the per-category verdict vocabulary. MMP defines no wire form for them. This extension defines one:</p>
+<ul>
+<li>an <strong>attestation</strong>: one signed statement per record a node gated through SVAF, chained to the node’s previous attestation;</li>
+<li>a <strong>checkpoint</strong>: a signed commitment to a prefix of an attester’s chain;</li>
+<li>a <strong>witness</strong>: a peer’s signature over a checkpoint it holds, so an attester that signs two different histories can be caught;</li>
+<li><strong>node statistics</strong>: an unsigned, informational summary.</li>
+</ul>
+<p>An attestation proves who evaluated which record, in which room, with what result. It never proves that the evaluation was honest. That is the same limit MMP §15.8 states for tether attestations.</p>
+<h2 id="4-negotiation-and-carriage">4. Negotiation and carriage</h2>
+<ul>
+<li>The extension is active between two peers only when both offer <code>sym-attest-v1</code> and the server selects it (MMP §16.3). A node MUST NOT send the frames below to a peer for which it is not active. A receiver MUST ignore them from such a peer.</li>
+<li>The frames travel only on a CONNECTED Core Secure session (MMP §5.3), and only as the inner frame of a <code>control-encrypted</code> envelope (MMP §7.1, §18.2.1).</li>
+<li><strong>Attestations, checkpoints and witnesses are author-signed.</strong> Their origin is the signature of the node they name, verified against the key the receiver binds to that nodeId (MMP §3.4). It never comes from the session that delivered them. The weight they carry is that node’s authority, resolved as §6 says. They MAY be relayed to other peers for which the extension is active (§6).</li>
+<li><strong>Node statistics are session-bound.</strong> They describe the session’s proven peer and no one else.</li>
+</ul>
+<p>Frame types follow MMP §16.2 (<code>&#x3C;extension>-&#x3C;name></code>), using the extension name <code>sym-attest</code>.</p>
+<h2 id="5-frames">5. Frames</h2>
+<h3 id="51-sym-attest-attestation">5.1 <code>sym-attest-attestation</code></h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "type": "sym-attest-attestation",</span></span>
+<span class="line"><span>  "attestation": {</span></span>
+<span class="line"><span>    "of": "cmb-&#x3C;64 lowercase hex>",</span></span>
+<span class="line"><span>    "assertionId": "asrt-&#x3C;64 lowercase hex>",</span></span>
+<span class="line"><span>    "by": "&#x3C;attester nodeId>",</span></span>
+<span class="line"><span>    "at": 1786611600000,</span></span>
+<span class="line"><span>    "room": "&#x3C;room>",</span></span>
+<span class="line"><span>    "method": "&#x3C;evaluation method token>",</span></span>
+<span class="line"><span>    "verdict": "aligned",</span></span>
+<span class="line"><span>    "categories": {</span></span>
+<span class="line"><span>      "focus": "admit", "issue": "admit", "intent": "guard", "motivation": "admit",</span></span>
+<span class="line"><span>      "commitment": "silent", "perspective": "admit", "mood": "admit"</span></span>
+<span class="line"><span>    },</span></span>
+<span class="line"><span>    "role": "participant",</span></span>
+<span class="line"><span>    "seq": 42,</span></span>
+<span class="line"><span>    "prev": "&#x3C;64 lowercase hex>",</span></span>
+<span class="line"><span>    "sigAlg": "ed25519",</span></span>
+<span class="line"><span>    "sig": "&#x3C;unpadded base64url Ed25519 signature>"</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span></code></pre>
+<ul>
+<li><code>of</code> and <code>assertionId</code> identify the evaluated record: its cognition key and its assertion identity (MMP §8.8.2).</li>
+<li><code>by</code> is the attester, a nodeId in its lowercase form (MMP §3.1.1). <code>at</code> is the attester’s clock in milliseconds, information only: it is unwitnessed and confers nothing (MMP §6.6.10).</li>
+<li><code>room</code> is the attester’s authenticated room. A receiver in another room MUST discard the attestation.</li>
+<li><code>method</code> names the evaluation method (for example <code>neural</code> or <code>heuristic</code>), as a token matching <code>^[a-z0-9][a-z0-9_-]{0,31}$</code>. It is signed.</li>
+<li><code>verdict</code> is the whole-record decision: <code>aligned</code>, <code>guarded</code>, <code>redundant</code> or <code>rejected</code> (MMP §9.2).</li>
+<li><code>categories</code> MUST carry exactly the seven CAT7 categories, and nothing else. Each value is one of <code>admit</code>, <code>guard</code>, <code>redundant</code>, <code>reject</code> and <code>silent</code>, exactly as MMP §9.2.1 defines them.</li>
+<li><code>role</code> is the role the attester claimed when it evaluated, as a token matching <code>^[a-z0-9][a-z0-9_-]{0,63}$</code> (long enough for any MMP §6.6.2 role). It is a hint: a receiver resolves the attester’s authority itself (§6).</li>
+<li><code>seq</code> counts the attester’s attestations from 1, by one each time. <code>prev</code> is <code>genesis</code> for <code>seq</code> 1. Otherwise it is the lowercase hex SHA-256 of the previous attestation’s signature bytes, so the attestations form one chain per attester.</li>
+</ul>
+<p><strong>Signature.</strong> <code>sig</code> is the attester’s Ed25519 identity-key signature over:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>UTF8("mmp-attest-v1\n") ||</span></span>
+<span class="line"><span>lp(of) || lp(assertionId) || lp(by) || lp(decimal(at)) || lp(NFC(room)) ||</span></span>
+<span class="line"><span>lp(method) || lp(verdict) ||</span></span>
+<span class="line"><span>lp(categories.focus) || lp(categories.issue) || lp(categories.intent) ||</span></span>
+<span class="line"><span>lp(categories.motivation) || lp(categories.commitment) ||</span></span>
+<span class="line"><span>lp(categories.perspective) || lp(categories.mood) ||</span></span>
+<span class="line"><span>lp(role) || lp(decimal(seq)) || lp(prev)</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><strong>Emission.</strong> A node SHOULD emit one attestation for each record it gates through SVAF, whether it admits or refuses it, at gating time. It MUST NOT sign two attestations with the same <code>seq</code>. It MUST persist its chain head, so that a restart continues the chain rather than forking it.</p>
+<ul>
+<li><strong>Core Secure records only.</strong> A node MUST NOT sign or send an attestation about a record it did not verify under Core Secure (MMP §8.8.5), such as a record held under a Legacy Import profile: that record has no verified assertion identity to name.</li>
+<li><strong>Never about a directed record.</strong> An attestation discloses the attested record’s cognition key, assertion identity and verdict to every peer that receives it, which would make it a confirmation oracle on a one-to-one record. A node MUST NOT send or relay an attestation about a record whose signed <code>metadata.to</code> is not null. It MAY keep such attestations for its own operator.</li>
+</ul>
+<h3 id="52-sym-attest-checkpoint">5.2 <code>sym-attest-checkpoint</code></h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "type": "sym-attest-checkpoint",</span></span>
+<span class="line"><span>  "checkpoint": {</span></span>
+<span class="line"><span>    "by": "&#x3C;attester nodeId>", "room": "&#x3C;room>", "fromSeq": 41, "uptoSeq": 48,</span></span>
+<span class="line"><span>    "prev": "&#x3C;the previous checkpoint's root>", "root": "&#x3C;64 lowercase hex>",</span></span>
+<span class="line"><span>    "at": 1786611600000, "sigAlg": "ed25519", "sig": "&#x3C;unpadded base64url>"</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><strong>Chained, never over a suffix.</strong> Each checkpoint covers the attester’s attestations since its previous checkpoint, <code>seq</code> <code>fromSeq</code> to <code>uptoSeq</code> in order, and is chained to the previous checkpoint’s root. So it commits to the whole history from <code>seq</code> 1, while the attester needs to hold only the attestations since its last checkpoint. <code>fromSeq</code> is 1 and <code>prev</code> is <code>genesis</code> for an attester’s first checkpoint. Otherwise <code>fromSeq</code> is the previous checkpoint’s <code>uptoSeq</code> plus 1, and <code>prev</code> is its <code>root</code>. <code>uptoSeq</code> is at least <code>fromSeq</code>. An attester MUST NOT sign a root over anything other than this: a root over the attestations it happens to still hold, after it has dropped older ones, is not a checkpoint.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>leaf(i)     = SHA-256(UTF8("mmp-attest-leaf-v1\n") || signatureBytes(attestation i))</span></span>
+<span class="line"><span>node(l, r)  = SHA-256(UTF8("mmp-attest-node-v1\n") || l || r)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>level 0     = leaf(fromSeq), leaf(fromSeq + 1), ..., leaf(uptoSeq)</span></span>
+<span class="line"><span>level n + 1 = node(level n [0], level n [1]), node(level n [2], level n [3]), ...;</span></span>
+<span class="line"><span>              a last node with no partner is carried up unchanged, never paired with itself</span></span>
+<span class="line"><span>segment     = the single node left (leaf(fromSeq) itself when fromSeq = uptoSeq)</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>root        = lowercaseHex(SHA-256(UTF8("mmp-attest-chain-v1\n") ||</span></span>
+<span class="line"><span>                                   lp(prev) || lp(decimal(fromSeq)) || lp(decimal(uptoSeq)) ||</span></span>
+<span class="line"><span>                                   lp(lowercaseHex(segment))))</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><code>signatureBytes</code> is the 64 bytes the attestation’s <code>sig</code> encodes. This is the promote-odd pairing of MMP §8.2.1, with its own domain tags. A checkpoint is self-verifying given its segment and its signed <code>prev</code>. Proving that an old attestation is inside the latest root therefore walks back through every checkpoint since, which costs one segment per checkpoint rather than a logarithmic path; that is the price of the attester holding only its last segment. <code>sig</code> is the attester’s signature over:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>UTF8("mmp-attest-checkpoint-v1\n") ||</span></span>
+<span class="line"><span>lp(by) || lp(NFC(room)) || lp(decimal(fromSeq)) || lp(decimal(uptoSeq)) ||</span></span>
+<span class="line"><span>lp(prev) || lp(root) || lp(decimal(at))</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><strong>Emission.</strong> An attester SHOULD checkpoint every 8 attestations, and MAY checkpoint at other times. It MUST persist each attestation since its last checkpoint, with that checkpoint’s <code>uptoSeq</code> and <code>root</code>, before it sends any of them. An attester that has lost them MUST NOT sign a checkpoint over fewer: its checkpoint chain ends there, visibly, and it signs no further checkpoint: a new chain from <code>fromSeq</code> 1 would overlap the old one, and is itself equivocation (§5.2).</p>
+<p><strong>Link checks.</strong> A receiver refuses a checkpoint whose <code>uptoSeq</code> is below its <code>fromSeq</code>. A receiver that holds the checkpoint whose <code>root</code> is a new checkpoint’s <code>prev</code> MUST check that the new <code>fromSeq</code> is that checkpoint’s <code>uptoSeq</code> plus 1, and discard the new one otherwise, as malformed rather than as evidence. (The schema already requires <code>prev</code> to be <code>genesis</code> exactly when <code>fromSeq</code> is 1.)</p>
+<p><strong>Equivocation.</strong> Two valid checkpoints from one attester that are not the same checkpoint (the same <code>fromSeq</code>, <code>uptoSeq</code>, <code>prev</code> and <code>root</code>) prove that it signed two histories when their ranges <code>fromSeq</code>..<code>uptoSeq</code> overlap (they share a seq: <code>a.fromSeq ≤ b.uptoSeq</code> and <code>b.fromSeq ≤ a.uptoSeq</code>), or when they name the same <code>prev</code>. One chain never does either: its ranges are consecutive and each <code>prev</code> has one successor. The rule catches a fork whatever boundaries the attester cuts each history at. A receiver keeps the copy it held first as that position’s checkpoint and the other as evidence. From then on it MUST NOT witness any checkpoint of that attester, and MAY drop that attester’s further checkpoints unverified, which also bounds the evidence it keeps. It SHOULD report the conflict to its operator. It relays the conflicting copy once, as evidence, to the peers it relays checkpoints to, so that the conflict spreads as the first copy did. A witness it signed before it knew of the conflict stands: a witness states only what its signer held.</p>
+<h3 id="53-sym-attest-witness">5.3 <code>sym-attest-witness</code></h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{</span></span>
+<span class="line"><span>  "type": "sym-attest-witness",</span></span>
+<span class="line"><span>  "witness": {</span></span>
+<span class="line"><span>    "attester": "&#x3C;attester nodeId>", "room": "&#x3C;room>", "fromSeq": 41, "uptoSeq": 48,</span></span>
+<span class="line"><span>    "root": "&#x3C;64 lowercase hex>", "by": "&#x3C;witness nodeId>", "role": "participant",</span></span>
+<span class="line"><span>    "at": 1786611600000, "sigAlg": "ed25519", "sig": "&#x3C;unpadded base64url>"</span></span>
+<span class="line"><span>  }</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><code>sig</code> is the witness’s signature over:</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>UTF8("mmp-attest-witness-v1\n") ||</span></span>
+<span class="line"><span>lp(attester) || lp(NFC(room)) || lp(decimal(fromSeq)) || lp(decimal(uptoSeq)) || lp(root) ||</span></span>
+<span class="line"><span>lp(by) || lp(role) || lp(decimal(at))</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><code>by</code> is the witness and <code>attester</code> the checkpoint’s signer, each a nodeId in its lowercase form (MMP §3.1.1). <code>fromSeq</code>, <code>uptoSeq</code> and <code>root</code> are the witnessed checkpoint’s. <code>role</code> follows the attestation’s <code>role</code> grammar.</p>
+<p><strong>Emission.</strong> A node that stores a verified checkpoint from another attester SHOULD witness it, once per (<code>attester</code>, <code>uptoSeq</code>), including across restarts. It MUST NOT witness its own checkpoint, or a checkpoint it knows to be in conflict. A witness states only that its signer held this root for this range; because the root is chained, it vouches for the attester’s history up to <code>uptoSeq</code>. Because a witness carries the range, two witnesses, or a witness and a checkpoint, for one attester whose ranges overlap without being the same range and root show that either the attester signed two histories or a witness signed a range the attester never did. They are a lead, not proof. Only two attester-signed checkpoints that conflict under §5.2 are equivocation evidence and have §5.2’s consequences. A receiver that holds the attester-signed checkpoint for a witness’s range, and finds a different <code>root</code>, holds evidence against that witness, and MAY mute it.</p>
+<h3 id="54-sym-attest-node-stats">5.4 <code>sym-attest-node-stats</code></h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>{ "type": "sym-attest-node-stats",</span></span>
+<span class="line"><span>  "stats": { "emitted": 120, "admitted": 37, "memory": 157, "at": 1786611600000 } }</span></span>
+<span class="line"><span></span></span></code></pre>
+<p><code>emitted</code> is the number of records this node authored that it holds. <code>admitted</code> is the number of peer records it holds. <code>memory</code> is the total. The frame is unsigned and self-reported. A receiver MUST attribute it to the session’s proven peer, MUST NOT store it as evidence, and MUST NOT use it for admission, authority, trust or ranking. A node SHOULD NOT send it more often than every 15 seconds.</p>
+<h2 id="6-receiving-and-relaying">6. Receiving and relaying</h2>
+<p>A receiver processes an attestation, checkpoint or witness in this order. It MUST discard the frame at the first step that fails:</p>
+<ol>
+<li>Validate the frame against the schema (§2): closed objects, every token’s grammar and vocabulary, lowercase nodeIds, exactly seven category verdicts, and a checkpoint’s <code>uptoSeq</code> is not below its <code>fromSeq</code>.</li>
+<li>Check that the room equals the receiver’s own authenticated room.</li>
+<li>Check that the signature is canonical unpadded base64url of 64 bytes.</li>
+<li>Drop a duplicate. Duplicates are judged by what a frame asserts, not by its bytes: an attestation is a duplicate when its signature is already held; a checkpoint when one is held for the same (<code>by</code>, <code>fromSeq</code>, <code>uptoSeq</code>) with the same <code>prev</code> and <code>root</code>; a witness when one is held for the same (<code>attester</code>, <code>fromSeq</code>, <code>uptoSeq</code>, <code>by</code>) with the same <code>root</code>. A later copy of a held statement (a witness signed again after a restart, for example) is a duplicate, never a new statement to store and relay.</li>
+<li>Apply the §5.2 link check against a held checkpoint whose <code>root</code> is the new checkpoint’s <code>prev</code>: a checkpoint that does not start right after it is discarded as malformed, not kept as evidence.</li>
+<li>Resolve the signer’s key through the receiver’s binding for that nodeId (MMP §3.4). If there is no binding, discard. A key carried by the delivering session never stands in for one.</li>
+<li>Spend the <strong>session gossip budget</strong> of the session that delivered the frame: RECOMMENDED, a token bucket per session. A frame the budget cannot pay for is discarded unverified. The budget is spent <em>before</em> verification, so that it bounds how much signature verification any one peer can make the receiver do. It is charged to the delivering session, which the session proves, never to the attester the frame names. Before verification a receiver MAY also discard, unverified, a checkpoint or witness for a position older than every position it holds from that attester, a frame from a peer it has muted for relaying invalid frames, a witness for a checkpoint it does not hold, and any further checkpoint from an attester it holds equivocation evidence against (two conflicting checkpoints that attester signed, §5.2). It MUST NOT discard as stale a conflicting copy of a position it holds: that copy is the evidence.</li>
+<li>Verify the signature (MMP §18.3.2).</li>
+<li>Apply the limits that need an authenticated signer, only <em>after</em> verification: RECOMMENDED, at most 30 attestations per (<code>of</code>, <code>by</code>) per 60 s, for checkpoints at most 4 a second per attester, and a <strong>global ceiling</strong> on what the receiver stores and relays across all sessions. <code>by</code> is unauthenticated until the signature verifies, so a limit spent earlier would let forgeries naming an honest attester use up that attester’s allowance; and a global budget spent before verification would let one peer’s forgeries starve every other peer.</li>
+<li>Store it, then relay it once to the other peers for which the extension is active, subject to §5.1 (never an attestation about a directed record the receiver holds). Never relay it back to the peer it came from.</li>
+</ol>
+<p>An attestation MUST NOT change the receiver’s own admission decision for the record it describes, nor any lifecycle or authority. Receiver autonomy is unconditional (MMP §9.2). An attestation is evidence about its attester. A receiver that weighs it at all finds the attested record by <code>assertionId</code>, not by cognition key, and weighs the attestation by the attester’s authority as MMP §6.6.9 and §6.6.10 resolve it:</p>
+<ul>
+<li>the attester’s role counts only when the key that verifies the attestation’s signature is the subject key of an in-force grant for <code>by</code> (§6.6.9);</li>
+<li>it is resolved against the receiver’s in-force set at the moment the weight is applied, not when the attestation was signed (§6.6.10);</li>
+<li>a scoped grant counts only for an attested record inside its scope, judged from that record’s own signed fields, never from anything the attestation says (§6.6.2);</li>
+<li>an issuer, and any role that confers nothing on admission, counts as a participant.</li>
+</ul>
+<p>A tally of attestations is not Sybil-resistant: a participant counts once, and identities cost nothing to mint. A count means no more than the authority behind each attestation in it.</p>
+<h2 id="7-relationship-to-the-core">7. Relationship to the core</h2>
+<ul>
+<li><strong>MMP §17.2.</strong> This is the registered wire form of the admission attestations that §17.2 requires a cognitive node to expose. A node also exposes them to its own operator. It exposes them to peers only through this extension, because a node MUST NOT require a peer to support any extension (MMP §16.1).</li>
+<li><strong>MMP §9.2.1</strong> fixes the per-category vocabulary used here.</li>
+<li><strong>Placeholder tokens.</strong> The MMP handshake vector offers the strings <code>receipts-v1</code>, <code>admission-attestation-v1</code> and <code>checkpoints-v1</code>. They are example offers that exercise negotiation. They are not registered, and this document does not define them.</li>
+</ul>
+<h2 id="8-security-considerations">8. Security considerations</h2>
+<ul>
+<li><strong>Disclosure.</strong> Attestations reveal which records a node evaluated and what it decided, to every peer with the extension active. <code>of</code> is a content address, which an outsider can use as a confirmation oracle (MMP §5.9). That is why no attestation about a directed record ever leaves its attester (§5.1). A node SHOULD offer the extension only in rooms where the remaining disclosure is acceptable. A gateway MUST NOT relay interior attestations across its boundary.</li>
+<li><strong>Equivocation.</strong> The chain (<code>prev</code>), checkpoints and witnesses together make a forked history detectable. They do not make it impossible.</li>
+<li><strong>Domain separation.</strong> The four signed constructions carry the domain tags <code>mmp-attest-v1</code>, <code>mmp-attest-checkpoint-v1</code>, <code>mmp-attest-witness-v1</code> and, inside the root, the leaf, node and chain tags. They therefore cannot be confused with each other, with the record signature (MMP §8.8.4), with the handshake proof (MMP §5.2.1), or with any other signature made with the same identity key.</li>
+<li><strong>Time.</strong> <code>at</code> is attester-asserted and confers nothing. Ordering decisions use receiver-local receipt time, as MMP §6.7 does for outcomes.</li>
+</ul>
+<h2 id="9-differences-from-the-deployed-runtime-informative">9. Differences from the deployed runtime (informative)</h2>
+<p>The SYM 0.13 runtime differs from this document in eight ways:</p>
+<ul>
+<li>It uses bare frame types (<code>attestation</code>, <code>checkpoint</code>, <code>witness</code>, <code>node-stats</code>) and no negotiation.</li>
+<li>Its attestation signature is over a <code>|</code>-joined string with no domain tag, and <code>method</code> is not signed. Its checkpoint and witness payloads use the literal prefixes <code>checkpoint|</code> and <code>witness|</code>.</li>
+<li>It names the room field <code>roster</code> and the position field <code>upto_seq</code>.</li>
+<li>It carries no <code>assertionId</code>.</li>
+<li>Its checkpoint Merkle tree pairs an unpaired node with itself. MMP §8.2.1 rejects that construction for the cognition address, because it lets two different leaf lists share a root.</li>
+<li>Its node statistics carry a self-asserted <code>name</code> and <code>nodeId</code>.</li>
+<li>It resolves keys from a roster that can be fed by unproven hellos.</li>
+<li>It relays these frames to every peer, whether or not that peer can use them.</li>
+</ul>
+<p>This revision also changes what sym 0.14.0 sends under <code>sym-attest-v1</code>: checkpoints are chained (§5.2) where sym 0.14.0 commits to the attestations it still holds, and witnesses carry and sign <code>fromSeq</code>; <code>by</code> and <code>attester</code> are lowercase nodeIds where sym accepts any printable string; <code>role</code> may be 64 characters where sym accepts 32; and no attestation is sent about a directed record or a Legacy Import record, where sym 0.14.0 sends both.</p>
+<p>The bare-name frames are legacy. A Core Secure session never selects, sends or accepts them. An implementation sends them only under an explicitly selected Legacy Import profile (MMP §17.3), and sends the registered frames only under <code>sym-attest-v1</code>.</p>
+<h2 id="10-promotion-criteria">10. Promotion criteria</h2>
+<p>The extension is promoted to Published when two conditions hold:</p>
+<ul>
+<li>a second, independent implementation interoperates with the first on all four frames;</li>
+<li>a public vector pins the four signed constructions and the checkpoint root, including an odd-length chain and an equivocating pair. The draft vector <a href="/spec/mmp/conformance/v2/sym-attest-v1.json">sym-attest-v1.json</a> already does; promotion needs it to pass against a second implementation.</li>
+</ul>
+<h2 id="11-change-log">11. Change log</h2>
+<ul>
+<li><strong>1.0.0 (2 October 2026, draft):</strong> first registered form. The receiving order spends the delivering session’s gossip budget before verification and the per-attester limit after it, as sym 0.14.0 does.</li>
+<li><strong>1.0.0 (8 October 2026, revised draft, folded into MMP 2.0 update 1):</strong> checkpoints chained to the previous root, with <code>fromSeq</code> and <code>prev</code>, never over a suffix; equivocation is overlapping ranges or a shared <code>prev</code>, with link checks, no further witnessing after a conflict, and a visible end to a chain whose segment was lost; witnesses carry and sign <code>fromSeq</code>; a public vector, <code>sym-attest-v1.json</code>; duplicates judged by content; on equivocation the conflicting copy is relayed once as evidence, and an earlier witness stands; only the session budget is spent before verification, the global ceiling after, and three more pre-verification drops are allowed; token grammars for <code>role</code> and <code>method</code>, lowercase nodeIds, a closed schema with exactly seven category verdicts; no attestations about Legacy Import or directed records; weights by MMP §6.6.9 and §6.6.10, matched by <code>assertionId</code>; frames sealed in <code>control-encrypted</code>; the §18.3.2 verification rule; tallies are not Sybil-resistant.</li>
+</ul> </div>  </div> </article> </div> </div>   <footer class="footer" style="padding: 40px 64px;"><div class="footer-inner" style="grid-template-columns: 1fr;"><div class="legal" style="margin-top: 0; padding-top: 0; border-top: 0;"><span>© 2026 SYMBOT LTD. The Mesh Memory Protocol is published under CC BY 4.0.</span><span>Pioneered by SYM.BOT · Scotland, United Kingdom</span></div></div></footer> </body></html>

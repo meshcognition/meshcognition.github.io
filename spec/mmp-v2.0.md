@@ -2,7 +2,7 @@
 
 > A Mesh Protocol for Collective Intelligence
 >
-> **Version:** 2.0  ·  **Published:** 27 March 2026  ·  **Last updated:** 8 October 2026  ·  **Editor:** Hongwei Xu  ·  **License:** CC BY 4.0
+> **Version:** 2.0  ·  **Published:** 27 March 2026  ·  **Last updated:** 10 October 2026  ·  **Editor:** Hongwei Xu  ·  **License:** CC BY 4.0
 >
 > **Canonical:** https://meshcognition.org/spec/mmp  ·  **arXiv:** https://arxiv.org/abs/2604.19540
 
@@ -70,7 +70,7 @@ First published
 
 This version
 
-8 October 2026
+10 October 2026
 
 Author
 
@@ -156,7 +156,7 @@ Proprietary cognition runtime. Its public MMP boundary, safety invariants and au
 
 ## Change Log
 
-**Current — 2.0 “Re-derived from the implementation” (8 October 2026):** the record model advanced in the runtime while the published text continued to describe the earlier shape, and 2.0 closes that gap. Corrected [§8.8 Record Model](/spec/mmp/cmb#record) gives the two-section record, the byte-exact content address (a promote-odd Merkle root over the seven per-category keys) and the byte-exact signature payload. The normative address form is corrected to `cmb-` + 64 lowercase hex — 1.x declared a version-tagged prefix instead, which the runtime rejects. Admission wording is corrected to per-category _evaluation_ on which the receiver decides for itself; receiver autonomy is unchanged. CAT7 members are named **categories** throughout, and the wire key is untouched.
+**Current — 2.0 “Re-derived from the implementation” (10 October 2026):** the record model advanced in the runtime while the published text continued to describe the earlier shape, and 2.0 closes that gap. Corrected [§8.8 Record Model](/spec/mmp/cmb#record) gives the two-section record, the byte-exact content address (a promote-odd Merkle root over the seven per-category keys) and the byte-exact signature payload. The normative address form is corrected to `cmb-` + 64 lowercase hex — 1.x declared a version-tagged prefix instead, which the runtime rejects. Admission wording is corrected to per-category _evaluation_ on which the receiver decides for itself; receiver autonomy is unchanged. CAT7 members are named **categories** throughout, and the wire key is untouched.
 
 **1.1.0 “The Work Layer” (2026-07-05, updated 2026-07-07):** grounding cognition in reality — §6.7 outcomes carried by lineage, the §6.3 Canon tier, §14.12 work sessions as mesh members, plus the folded-in full-corpus coherence errata. The 2026-07-07 update folds in the **soundness & completeness amendments from the formalization of the open-source runtime**: §9.2.1 redundancy invariants pinned to the nearest-anchor basis, the §9.2 evaluation-time-dependence disclosure, the cold-start-capture threat row, §6.7 repeat verification and the load-bearing failure channel, and the §15.8 lineage tether. Wire-compatible with 1.0.x.
 
@@ -187,6 +187,12 @@ Version
 Date
 
 Changes
+
+unreleased
+
+2026-10-10
+
+**Evidence and claim-boundary clarifications.** §10.4 distinguishes bounded influence from a contraction proof and states asynchronous assumptions; §9.4 removes the unsupported 2–5-exchange claim. §9.2.2 explains the application permission boundary of directed and mood delivery. §18.5 separates relevance, ownership and authorization, and §18.6 separates signed lineage from evidence of execution. New informative §17.8 describes memory ablations, independent repetitions, replay, hostile-input cases and cost reporting. No wire, schema, vector or version change.
 
 2.0
 
@@ -3645,6 +3651,8 @@ A CMB’s binding is determined by its authenticated recipient, `metadata.to`: t
 -   — Peer-bound (directed). A CMB addressed to a specific recipient (`metadata.to` = this node). A directed CMB is a request from one agent to another; the receiver MUST surface it to the application/agent layer _unconditionally_, regardless of the SVAF verdict. For a directed CMB, SVAF governs _memory admission only_ — the receiver MAY still decline to store a directed CMB it finds redundant or foreign, but it MUST NOT withhold delivery on those grounds. Suppressing a peer-bound CMB because SVAF scored it low is a conformance defect (the agent was spoken to and did not hear it). A receiver MAY refuse, before delivery, a directed CMB whose signed `createdTimestamp` is older than the window over which it keeps the marks it de-duplicates delivery by. That is replay protection, not withholding: a record older than the window could be one already delivered and forgotten.
 -   — Addressed to another node. A CMB whose `metadata.to` names a node other than the receiver fails the recipient-audience check of §8.8.5 (step 7). It MUST NOT be delivered or admitted. This is the case a misrouted frame or a forwarded copy of someone else’s directed record produces; the mood exception of §9.3 does not apply to it.
 
+Unconditional means independent of SVAF, not independent of verification or host policy. The delivery rules apply after the schema, signature, authenticated room, audience and replay checks (§8.8.5, §17.1). They do not grant access to a tenant’s memory, permission to execute a tool, or permission to place peer text into a privileged model context. An application can keep a delivery in its inbox while its own authorization and content-safety policy withholds presentation or action. Such withholding is recorded separately from the protocol delivery and the SVAF admission verdict (§18.5). The mood exception has the same boundary.
+
 Delivery MUST be exactly-once per received CMB: a directed CMB that SVAF _admits_ surfaces through the normal admission path; a directed CMB that SVAF _rejects_ surfaces through the unconditional-delivery rule above. Implementations MUST ensure these two paths do not both fire for the same CMB. Receive-path de-duplication (§4.2) applies equally to both bindings.
 
 Because delivery and memory admission are decoupled, a delivered CMB SHOULD carry an ingestion indicator so the consuming agent can tell the two outcomes apart: a CMB that was _ingested_ (admitted to memory as a remix with lineage) versus one that was _delivered only_ (surfaced to the agent but not stored — the directed-but-SVAF-rejected case). Without this signal an agent cannot know whether a directed request it just received is recallable from its own memory later or was a transient message. The reference implementation exposes this as a boolean on the delivered entry (`remixed`: true on the admission path, false on directed delivery-without-admission) alongside the SVAF `decision`.
@@ -3670,9 +3678,9 @@ The bootstrapping path works through two mechanisms:
 -   —Mood fast-coupling (Section 9.3) — mood is always delivered even from rejected CMBs. Agents that share non-neutral affective state begin influencing each other immediately. This is why agents SHOULD extract genuine mood from their observations rather than defaulting to neutral.
 -   —Content-driven convergence — when SVAF accepts individual CMBs from a rejected peer (because the content is relevant even though the peer’s overall state is distant), the receiving agent’s cognitive state shifts. Over multiple cycles, this narrows peer drift until the peer crosses into the guarded or aligned zone.
 
-Implementations SHOULD log the distinction between peer-level rejection (aggregate drift) and content-level evaluation (SVAF per-CMB) to aid debugging. A peer may be “rejected” at Layer 4 while its individual CMBs are “aligned” at the content level — this is normal during bootstrap and indicates convergence is in progress.
+Implementations SHOULD log the distinction between peer-level rejection (aggregate drift) and content-level evaluation (SVAF per-CMB) to aid debugging. A peer may be “rejected” at Layer 4 while its individual CMBs are “aligned” at the content level — this is possible during bootstrap; it is evidence about those records, not proof of eventual convergence.
 
-Cold-start convergence time depends on CMB frequency, category relevance, and mood signal strength. For agents that share domain overlap (e.g., a knowledge agent and a coding agent both in the AI domain), convergence typically occurs within 2–5 CMB exchanges. For agents with no domain overlap (e.g., a fitness agent and a legal agent), convergence may never occur — and that is correct. They couple only through mood.
+Cold-start behaviour depends on CMB frequency, category relevance, encoder, local policy and the observations available to each node. This specification establishes no fixed exchange count or convergence time. Relevant exchange can narrow peer drift, but changing evidence, incompatible policies or absent domain overlap may prevent alignment. The assumptions required for a mathematical convergence claim are separate (§10.4); mood delivery alone does not prove convergence.
 
 Replayed context. A newly admitted peer has nothing of a node’s to evaluate against until the node next emits, so a node MAY replay a few of its own recent records to it as context. Whether or not it does, the first sealed frame a node sends on a Core Secure session after it admits that session (§5.8.1) MUST be one `cmb-anchors` frame, naming the records it is about to replay, or none with `keys: []`. It then sends each named record as an ordinary `cmb-encrypted` frame on the same session. The frame also tells the peer that the node holds the session: it guarantees that a relay client hears a sealed frame from its server on every admitted session, which supersession waits for (§5.2.2).
 
@@ -3821,7 +3829,9 @@ Domain expertise, identity — stays sovereign
 
 ### 10.4 Stability
 
-By design, integration remains a contraction toward the node’s own dynamics for αeffective < 1. Each admission’s influence on the local state is bounded by αi < 1 (Section 10.3), so every integration step remains a contraction toward the node’s own dynamics — admitted content perturbs the trajectory, it cannot replace it, and the state cannot diverge. No step depends on a shared or global vector; stability is a local property of each node. When peers disconnect, the node smoothly continues on its own admitted history with no discontinuity. The mesh degrades gracefully.
+Bounded influence is not, by itself, a contraction proof. A coefficient below one limits an individual contribution; it does not bound the Lipschitz gain of the node’s model, its state-dependent admission policy, or their feedback through the mesh. The illustrative §10.3 formula can also reach one. Neither that formula nor protocol conformance establishes that arbitrary implementations cannot diverge. Local continuation after a peer disconnects is an architectural capability, not a guarantee of a continuous or stable trajectory for every model.
+
+A convergence claim names its model and assumptions. A contraction argument needs a uniform gain bound strictly below one for the complete update map in a stated norm, including admission, local dynamics, damping, decay and feedback. An asynchronous result additionally states update fairness, communication connectivity, message-delay or staleness bounds, and how missing or repeatedly refused inputs are handled. A changing environment needs a tracking-error claim rather than an unqualified fixed-point claim. Empirical drift reduction is reported with the tested policy, encoder, workload and schedule; it is not a theorem about all MMP nodes. Receiver-divergent admission (§2.7) permits different local beliefs and does not require identical cognitive states. The order-independent authority resolution of §6.6 is a separate property.
 
 ### 10.5 After Integration
 
@@ -3829,7 +3839,7 @@ The integrated state becomes the input to the next CfC inference step. The agent
 
 ### 10.6 The Mesh Cognition Loop
 
-State blending is one step in a closed loop. Each cycle, the graph grows and every agent understands more than it did before:
+State blending is one step in a closed loop. A cycle can add new understanding when relevant evidence is admitted; redundancy, refusal, retention and a changing world can instead leave understanding unchanged or require correction:
 
 SVAF evaluates inbound CMB per category
 
@@ -5995,6 +6005,19 @@ This informative snapshot records evidence as of 13 August 2026; it does not wea
 
 An independent implementation is a first-class target. It can emit, receive, authenticate and encrypt MMP records from this specification and public corpus alone. A full cognitive engine is optional; an emitter or verifier need not implement SVAF, a memory store or an LLM.
 
+### 17.8 Evaluation Evidence (informative)
+
+Protocol conformance, task success, execution integrity and repeated agent reliability are distinct measurements. A passed byte corpus does not prove a cognitive benefit; a passed task does not prove that the agent used admitted evidence or followed its execution contract. Report each dimension and the evidence supporting it, including checks that were unavailable. The following guidance adds no core wire fields and is not a new certification profile.
+
+-   Exercise the mechanism. Use continuing episodes, revisited entities and changing evidence where earlier admitted memory can affect a later decision. Compare isolated local memory, communication without retained peer memory, and MMP admission/remix under matched observation, compute and communication budgets. Instrument receipt, admission, recall and action consumption so a disabled or unreachable component cannot be reported as an active ablation.
+-   Keep runs independent. Reset or snapshot state at a declared episode boundary without erasing the within-episode history being tested. Prevent previous evaluation answers from leaking into a repeat. Record model, encoder, policy, code, seeds, environment and authority roots, action/input order, budgets and failure handling.
+-   Verify outcomes and duties. Re-run the grader on saved artifacts, correlate completion claims with actual tool/environment effects, and check receipt-to-action evidence under the declared contract (§18.6). Represent insufficient evidence separately from a pass or fail. Deterministic verdict rules do not make model-extracted evidence infallible.
+-   Separate replay from reliability. Replay of fixed inputs, admitted revisions and actions tests the deterministic engine. Fresh agent executions test policy reliability; report the number of repetitions, variation and uncertainty, not just the best run.
+-   Test hostile and partial information. Include owner/seat mismatches, stale and conflicting claims, duplicate roots arriving on several paths, withheld receipts, missing evidence, malicious text in allowed sensor output, partitions, delayed messages and exhausted budgets. Deduplicate common ancestry when measuring independent corroboration: several descendants of one root are not several independent observations. Near Band remains a separate draft.
+-   Measure cost honestly. Report accuracy or mission outcome alongside peak per-call context, cumulative tokens, latency, traffic, storage and verification work. A smaller working set from decomposition is not evidence of a persistent-memory gain. Report bootstrap or anchor-underflow behaviour explicitly; it is an open policy question in the baseline harness, not a tested safety guarantee.
+
+Recent motivation: [execution consistency](https://arxiv.org/abs/2610.08101), [persistent-memory ablations](https://arxiv.org/abs/2610.07782), [memory ownership gating](https://arxiv.org/abs/2610.04195), and [score auditing](https://arxiv.org/abs/2610.07274) (October 2026 preprints). Their measured results are scoped to their experiments; none directly verifies MMP or XMesh World. The synchronized projection assumptions in [scalar distributed optimization](https://arxiv.org/abs/2610.05666) do not establish asynchronous MMP convergence (§10.4).
+
 
 
 ---
@@ -6216,7 +6239,7 @@ Cognitive poisoning
 
 A malicious node sends crafted CMBs designed to skew the receiver’s cognitive state toward a desired outcome. (Hidden vectors cannot be injected — they never cross the wire, §2.7 — so the only attack surface is CMB content.)
 
-MITIGATION SVAF per-category evaluation (Layer 4) judges each CMB on content before it is admitted. Drift-bounded influence (Section 10) limits any peer to α < 1, so a peer influences but never overrides. Peer-level disconnection at Layer 2 provides immediate escape.
+MITIGATION SVAF evaluates relevance, not truth or authorization: malicious text can be relevant and low-drift. Receivers combine it with application authorization, untrusted-input handling and resource bounds (§18.5). Bounded individual influence does not establish stability of the feedback system (§10.4). Peer disconnection stops new traffic from that peer; it does not undo already admitted influence.
 
 Lineage forgery
 
@@ -6240,7 +6263,7 @@ Drift manipulation
 
 A node gradually sends benign, redundant CMBs to lower its peer drift with a target, then suddenly sends adversarial content once coupling is accepted.
 
-MITIGATION SVAF per-category evaluation (Layer 4) operates on content, not just drift. Even with low peer drift, adversarial CMB content is evaluated per category and rejected if category drift is high.
+MITIGATION Per-category evaluation can reject high-drift content even from an aligned peer, but low-drift poisoning remains possible. Audit source support and downstream effects rather than treating similarity as a safety signal (§18.6); source-novelty and lineage checks limit echoes, not malicious semantics.
 
 Sybil attack
 
@@ -6256,9 +6279,13 @@ MITIGATION The baseline performs temporal-gated bootstrap: category verdicts are
 
 ### 18.5 Privacy & Deployment Recommendations
 
+Relevance, identity and authorization answer different questions. A verified signature binds an assertion to a key; it does not make the assertion true or authorize access to private memory. SVAF judges relevance within the records available to a receiver, not whether those records may cross an owner, tenant or application boundary. Operators SHOULD enforce those boundaries before retrieval results enter model context, and again before an action consumes them. A shared vector index needs an enforced ownership or explicit sharing predicate; semantic similarity, team membership and mood delivery are not substitutes. Explicitly authorized collaboration can share selected evidence without exposing every collaborator’s private memory.
+
+Peer text remains external input. Applications SHOULD distinguish observed facts, received claims and their own inferences; preserve source, scope, frame and time; and treat text in a sensor result or a CMB as data rather than privileged instructions. An allowed sensor is not an authority to execute instructions in its output. Host permission checks and bounded queues, retrieval, verification and tool-use budgets apply independently of cognitive admission. Record a withheld presentation or refused action without silently counting it as a successful execution. Neither protocol audit nor a public explanation requires disclosing hidden model state or private chain-of-thought (§2.7).
+
 Metadata exposure. The Core Secure envelope leaves only the routing and verification metadata required by its schema in cleartext and authenticates it as AEAD associated data. CAT7 categories, including mood text, valence and arousal, and application bytes are encrypted. A relay can still observe endpoints, room/routing identifiers, record and assertion identifiers, sizes, timing and traffic volume. MMP v2.0 does not provide traffic-analysis resistance.
 
-MMP is designed for privacy by default — L0 data never leaves the node, hidden states are opaque, and SVAF gates what enters. For domains with heightened privacy or IP concerns, the following deployment model is RECOMMENDED:
+MMP keeps L0 events and hidden state local, but CAT7 text can still contain private information. Encryption protects transport; local storage and SVAF do not replace application access control. For domains with heightened privacy or IP concerns, the following deployment model is RECOMMENDED:
 
 LAN Mesh with Controlled LLM
 
@@ -6266,7 +6293,7 @@ For enterprise, healthcare, legal, or any domain where data sovereignty matters:
 
 -   •Discovery via Bonjour on the local network — no DNS queries leave the LAN
 -   •TCP transport with optional TLS — all traffic stays on-premise
--   •In-house LLM (e.g., self-hosted Llama, Mistral, or Claude via API with data residency) for Layer 7 reasoning
+-   •Self-hosted, in-house LLM for Layer 7 reasoning; an external API is a separate data disclosure even when it offers data residency
 -   •No relay node needed — all agents on the same network
 -   •CMBs, hidden states, and remix subgraphs never leave the controlled environment
 
@@ -6276,27 +6303,15 @@ Additional privacy considerations:
 -   —Wake channels expose push tokens to peers. Implementations SHOULD restrict wake channel gossip to trusted relays only.
 -   —Implementations targeting GDPR, HIPAA, or similar regulatory frameworks SHOULD treat CMB category text as personal data and apply appropriate retention and deletion policies at the application layer.
 
-### 18.6 Regulatory Compliance & Audit Trail
+### 18.6 Audit Lineage & Execution Evidence
 
-CMB immutability and lineage create a tamper-evident audit trail within the signed, retained graph — tamper-evident, not tamper-proof: modification of any retained block is detectable via content addressing and signatures; completeness of the underlying store is not itself checkpointed (retention §6.3 may purge, and unsigned blocks weaken the guarantee, §18.3.1). Every observation, every remix, every decision is traceable through the DAG:
+Content addresses and signatures make retained assertions tamper-evident. Direct-parent lineage identifies the sources an author claims to have used; it does not independently establish that the claim is true, that a recipient received or admitted it, or that an action depended on it. Retention (§6.3) and mesh boundaries (§5.11) can limit what is walkable. The `detail` field is not a cryptographic substitute for verifying each resolvable parent. Neither a complete execution history nor regulatory compliance follows automatically from a signed CMB graph.
 
--   —Who — `metadata.createdBy` names the agent, while `metadata.createdByNodeId` binds it to the signing identity.
--   —When — `metadata.createdTimestamp` records the author-asserted millisecond timestamp.
--   —What — the 7 CAT7 categories capture the full semantic content of the observation.
--   —Why — `metadata.lineage.parents` shows what was directly remixed. Following the signed parent links traces the full decision chain.
--   —How — `metadata.lineage.method` records the evaluation method (e.g., SVAF-v2).
+Admission attestations (§17.2) and the separately registered [sym-attest-v1](/spec/mmp/extensions/sym-attest) extension record observable admission decisions. Their signatures attribute an attestation; checkpoints commit to the covered sequence and the extension’s stated scope. They do not establish unlogged tool effects or the truth of an attester’s observations. Missing evidence remains unknown rather than proof of compliance, violation, or honest execution.
 
-Because CMBs are immutable, the audit trail cannot be retroactively altered. A CMB once created is never modified — any action produces a new CMB with lineage pointing back. The complete history is the graph itself.
+Applications claiming execution traceability SHOULD retain a bounded, access-controlled evidence chain connecting the original assertion id and cognition key to receipt, verification, admission or refusal, the local revision consumed by an action, the tool or environment result, and the completion claim. Record the policy and authority root used, source scope and observable causal order. A simulation tick is local to its environment, not a shared MMP clock. A transport sequence does not by itself establish when a world action occurred. Keep corrected observations as new evidence linked to their predecessors rather than rewriting the old assertion.
 
-Financial & Regulated Domains
-
-For financial services, healthcare, and other regulated industries, the CMB remix chain provides the traceability that regulators require:
-
--   •Every trading signal, risk assessment, or compliance decision is a CMB with full provenance
--   •Regulators can trace any decision backward through the remix chain to its originating observations
--   •The `detail` field provides the complete chain without requiring graph traversal — O(1) lookup
--   •Immutability guarantees that the audit trail was not modified after the fact
--   •Combined with the LAN + in-house LLM deployment (Section 18.5), all data stays on-premise and under organisational control
+Controller identity, protocol node identity, an authorized seat and an embodied actor are separate application concepts; a display name or a node signature alone does not bind them. A world host can attest what its sensors and action ledger observed, while a node remains sovereign over its beliefs. Such host evidence is scoped to that world and revision, not an oracle for all cognition. An application-level evidence profile defines these bindings and its retention, compensation and verification rules without adding private wire fields to core MMP (§14, §16). See [§17.8](/spec/mmp/conformance#evaluation-evidence) for evaluation guidance.
 
 ### 18.7 Data Quality & Encoding Trade-offs
 

@@ -22,7 +22,7 @@
 
 ## Where it runs
 
-- Game worlds: SYM Mind, SYM.BOT's own engine for game characters, is built on MMP and runs live, 24/7, in Glass Island (https://live.xmesh.world). SYM Mind is not open source; it is integrated into a customer's game and tailored to it (https://xmesh.dev/games; info@sym.bot, subject "SYM Mind").
+- Game worlds: SYM Mind, SYM.BOT's own engine for game characters, is built on MMP and runs live, 24/7, in QUENCH (https://live.xmesh.world). SYM Mind is not open source; it is integrated into a customer's game and tailored to it (https://xmesh.dev/games; info@sym.bot, subject "SYM Mind").
 - Coding agents: the Mesh channel connects Claude Code and Codex sessions in one room (https://github.com/sym-bot/sym-mesh-channel, Apache-2.0), and XMesh Runtime runs checked, reviewed missions (https://xmesh.dev).
 - The company: https://sym.bot
 
